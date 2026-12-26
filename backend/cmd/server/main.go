@@ -60,6 +60,8 @@ func main() {
 	// 4. 装配 Service 与 Handler
 	authSvc := service.NewAuthService(db)
 	authHandler := handler.NewAuthHandler(authSvc, authProvider)
+	rbacSvc := service.NewRBACService(db)
+	rbacHandler := handler.NewRBACHandler(rbacSvc)
 
 	// 5. 初始化路由
 	if cfg.AppEnv == "production" {
@@ -81,6 +83,14 @@ func main() {
 		protected.POST("/auth/logout", authHandler.Logout)
 		protected.GET("/me", authHandler.Me)
 		protected.GET("/menus", authHandler.Menus)
+
+		protected.GET("/users", middleware.RequirePermission(rbacSvc, "user:list"), rbacHandler.ListUsers)
+		protected.POST("/users", middleware.RequirePermission(rbacSvc, "user:create"), rbacHandler.CreateUser)
+		protected.PUT("/users/:id", middleware.RequirePermission(rbacSvc, "user:edit"), rbacHandler.UpdateUser)
+		protected.DELETE("/users/:id", middleware.RequirePermission(rbacSvc, "user:delete"), rbacHandler.DeleteUser)
+
+		protected.GET("/roles", middleware.RequirePermission(rbacSvc, "role:list"), rbacHandler.ListRoles)
+		protected.GET("/menus/tree", middleware.RequirePermission(rbacSvc, "menu:list"), rbacHandler.ListMenuTree)
 	}
 
 	// 6. 托管内嵌前端静态资源与 SPA 路由回退

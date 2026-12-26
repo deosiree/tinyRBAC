@@ -1,4 +1,4 @@
-.PHONY: infra dev dev-backend dev-frontend build clean
+.PHONY: infra dev dev-backend dev-frontend test build clean
 
 ifeq ($(OS),Windows_NT)
 BIN_EXT := .exe
@@ -20,7 +20,12 @@ dev-backend:
 dev-frontend:
 	cd frontend && pnpm dev
 
-# 3. 单二进制打包：先构建前端 -> 复制到 Go embed 目录 -> 编译 Go
+# 3. 运行前后端单元测试
+test:
+	cd backend && go test -v ./...
+	cd frontend && pnpm test
+
+# 4. 单二进制打包：先构建前端 -> 复制到 Go embed 目录 -> 编译 Go
 build:
 	cd frontend && pnpm build
 	rm -rf backend/web/dist && cp -r frontend/dist backend/web/dist

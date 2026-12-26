@@ -1,13 +1,13 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { RequirePerm } from './components/RequirePerm';
 import { AdminLayout } from './layouts/AdminLayout';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
+import { MenusPage } from './pages/MenusPage';
+import { RolesPage } from './pages/RolesPage';
+import { UsersPage } from './pages/UsersPage';
 import { useAuthStore } from './stores/auth';
-
-function PlaceholderPage({ title }: { title: string }) {
-  return <div style={{ fontSize: 18, fontWeight: 600 }}>{title}（按需扩展业务页面）</div>;
-}
 
 export function App() {
   const { user, ready, bootstrap } = useAuthStore();
@@ -27,9 +27,30 @@ export function App() {
         <Route path="/" element={user ? <AdminLayout /> : <Navigate to="/login" replace />}>
           <Route index element={<Navigate to="/dashboard" replace />} />
           <Route path="dashboard" element={<DashboardPage />} />
-          <Route path="system/users" element={<PlaceholderPage title="用户管理" />} />
-          <Route path="system/roles" element={<PlaceholderPage title="角色管理" />} />
-          <Route path="system/menus" element={<PlaceholderPage title="菜单管理" />} />
+          <Route
+            path="system/users"
+            element={
+              <RequirePerm code="user:list">
+                <UsersPage />
+              </RequirePerm>
+            }
+          />
+          <Route
+            path="system/roles"
+            element={
+              <RequirePerm code="role:list">
+                <RolesPage />
+              </RequirePerm>
+            }
+          />
+          <Route
+            path="system/menus"
+            element={
+              <RequirePerm code="menu:list">
+                <MenusPage />
+              </RequirePerm>
+            }
+          />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

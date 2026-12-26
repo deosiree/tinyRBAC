@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { DEMO_ACCOUNTS } from '../mocks/fixtures';
 import { useAuthStore } from '../stores/auth';
 
 export function LoginPage() {
@@ -26,12 +27,19 @@ export function LoginPage() {
     }
   };
 
+  const fillAccount = (t: string, u: string, p: string) => {
+    setTenantCode(t);
+    setUsername(u);
+    setPassword(p);
+    setError('');
+  };
+
   return (
     <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 16 }}>
       <form
         onSubmit={handleSubmit}
         style={{
-          width: 340,
+          width: 360,
           background: '#ffffff',
           padding: 24,
           borderRadius: 10,
@@ -91,6 +99,34 @@ export function LoginPage() {
         >
           {loading ? '登录中...' : '登录'}
         </button>
+
+        {import.meta.env.DEV && (
+          <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: 12 }}>
+            <div style={{ fontSize: 12, color: '#64748b', marginBottom: 8 }}>本地测试账号一键填充：</div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+              {DEMO_ACCOUNTS.map((acc) => (
+                <button
+                  key={`${acc.tenantCode}-${acc.username}`}
+                  type="button"
+                  title={acc.desc}
+                  onClick={() => fillAccount(acc.tenantCode, acc.username, acc.password)}
+                  style={{
+                    padding: '6px 8px',
+                    fontSize: 12,
+                    borderRadius: 6,
+                    border: '1px solid #cbd5e1',
+                    background: '#f8fafc',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                  }}
+                >
+                  <div style={{ fontWeight: 600, color: '#0f172a' }}>{acc.label}</div>
+                  <div style={{ fontSize: 11, color: '#64748b' }}>{acc.tenantCode}/{acc.username}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </form>
     </div>
   );
