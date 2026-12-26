@@ -18,6 +18,7 @@ import (
 	"tinyrbac/internal/middleware"
 	"tinyrbac/internal/model"
 	"tinyrbac/internal/service"
+	"tinyrbac/web"
 )
 
 func main() {
@@ -81,6 +82,9 @@ func main() {
 		protected.GET("/me", authHandler.Me)
 		protected.GET("/menus", authHandler.Menus)
 	}
+
+	// 6. 托管内嵌前端静态资源与 SPA 路由回退
+	web.RegisterSPA(r)
 
 	addr := ":" + cfg.AppPort
 	log.Printf("tinyRBAC server listening on %s (auth_mode=%s)", addr, cfg.AuthMode)

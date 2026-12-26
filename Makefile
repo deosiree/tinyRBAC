@@ -1,15 +1,21 @@
 .PHONY: infra dev dev-backend dev-frontend build clean
 
+ifeq ($(OS),Windows_NT)
+BIN_EXT := .exe
+else
+BIN_EXT :=
+endif
+
 # 1. 启动本地 Postgres 和 Redis
 infra:
 	docker compose up -d
 
-# 2. 并行启动后端热重载 (Air) + 前端开发服 (Vite)
+# 2. 并行启动后端 (优先 Air，否则 go run) + 前端开发服 (Vite)
 dev:
 	@make -j2 dev-backend dev-frontend
 
 dev-backend:
-	cd backend && air
+	cd backend && (command -v air >/dev/null 2>&1 && air || go run ./cmd/server)
 
 dev-frontend:
 	cd frontend && pnpm dev
@@ -18,7 +24,7 @@ dev-frontend:
 build:
 	cd frontend && pnpm build
 	rm -rf backend/web/dist && cp -r frontend/dist backend/web/dist
-	cd backend && CGO_ENABLED=0 go build -o ../bin/app ./cmd/server
+	cd backend && CGO_ENABLED=0 go build -o ../bin/app$(BIN_EXT) ./cmd/server
 
 clean:
 	rm -rf bin backend/web/dist frontend/dist
