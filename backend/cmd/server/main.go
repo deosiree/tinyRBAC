@@ -14,20 +14,25 @@ import (
 
 	"tinyrbac/internal/auth"
 	"tinyrbac/internal/config"
+	"tinyrbac/internal/handler"
 	"tinyrbac/internal/middleware"
 	"tinyrbac/internal/model"
+	"tinyrbac/internal/service"
 )
 
 func main() {
 	cfg := config.Load()
 
-	// 1. 初始化 PostgreSQL 与自动迁移
+	// 1. 初始化 PostgreSQL、自动迁移与幂等 Seed
 	db, err := gorm.Open(postgres.Open(cfg.DBDSN), &gorm.Config{})
 	if err != nil {
 		log.Fatalf("connect postgres failed: %v", err)
 	}
 	if err := model.AutoMigrate(db); err != nil {
 		log.Fatalf("auto migrate failed: %v", err)
+	}
+	if err := service.Seed(db); err != nil {
+		log.Fatalf("seed failed: %v", err)
 	}
 
 	// 2. 初始化 Redis
@@ -51,7 +56,11 @@ func main() {
 		authProvider = auth.NewJWTProvider(cfg.JWTSecret, cfg.JWTAccessTTL, rdb)
 	}
 
-	// 4. 初始化路由
+	// 4. 装配 Service 与 Handler
+	authSvc := service.NewAuthService(db)
+	authHandler := handler.NewAuthHandler(authSvc, authProvider)
+
+	// 5. 初始化路由
 	if cfg.AppEnv == "production" {
 		gin.SetMode(gin.ReleaseMode)
 	}
@@ -61,22 +70,16 @@ func main() {
 		c.JSON(http.StatusOK, gin.H{
 			"code":    0,
 			"message": "ok",
-			"data": gin.H{
-				"auth_mode": cfg.AuthMode,
-			},
+			"data":    gin.H{"auth_mode": cfg.AuthMode},
 		})
 	})
+	r.POST("/api/auth/login", authHandler.Login)
 
 	protected := r.Group("/api", middleware.Auth(authProvider))
 	{
-		protected.GET("/me", func(c *gin.Context) {
-			id, _ := middleware.GetIdentity(c)
-			c.JSON(http.StatusOK, gin.H{
-				"code":    0,
-				"message": "ok",
-				"data":    id,
-			})
-		})
+		protected.POST("/auth/logout", authHandler.Logout)
+		protected.GET("/me", authHandler.Me)
+		protected.GET("/menus", authHandler.Menus)
 	}
 
 	addr := ":" + cfg.AppPort
