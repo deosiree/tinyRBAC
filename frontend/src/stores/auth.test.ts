@@ -13,12 +13,14 @@ vi.mock('../api/auth', () => ({
 
 vi.mock('../api/client', () => ({
   setAccessToken: vi.fn(),
+  isMockModeEnabled: vi.fn(() => false),
+  setMockModeEnabled: vi.fn(),
 }));
 
 describe('useAuthStore', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    useAuthStore.setState({ user: null, menus: [], permissions: [], ready: false });
+    useAuthStore.setState({ user: null, menus: [], permissions: [], ready: false, mockMode: false });
   });
 
   it('stores user, menus, permissions and token on jwt login', async () => {
@@ -54,6 +56,25 @@ describe('useAuthStore', () => {
 
     expect(client.setAccessToken).toHaveBeenCalledWith(null);
     const state = useAuthStore.getState();
+    expect(state.user).toBeNull();
+    expect(state.menus).toEqual([]);
+    expect(state.permissions).toEqual([]);
+  });
+
+  it('toggles mock mode and resets auth session', () => {
+    useAuthStore.setState({
+      user: mockAdminUser,
+      menus: mockAdminMenus,
+      permissions: mockAdminPermissions,
+      mockMode: false,
+    });
+
+    useAuthStore.getState().toggleMockMode(true);
+
+    expect(client.setMockModeEnabled).toHaveBeenCalledWith(true);
+    expect(client.setAccessToken).toHaveBeenCalledWith(null);
+    const state = useAuthStore.getState();
+    expect(state.mockMode).toBe(true);
     expect(state.user).toBeNull();
     expect(state.menus).toEqual([]);
     expect(state.permissions).toEqual([]);

@@ -1,4 +1,4 @@
-.PHONY: infra dev dev-backend dev-frontend test build clean
+.PHONY: infra dev dev-backend dev-frontend dev-mock test build clean
 
 ifeq ($(OS),Windows_NT)
 BIN_EXT := .exe
@@ -20,6 +20,10 @@ dev-backend:
 dev-frontend:
 	cd frontend && pnpm dev
 
+# 2.5 纯前端 Mock 模式启动（无需 Docker / Postgres / Redis，内置完整 RBAC 种子数据与权限校验）
+dev-mock:
+	cd frontend && VITE_ENABLE_MOCK=true pnpm dev
+
 # 3. 运行前后端单元测试
 test:
 	cd backend && go test -v ./...
@@ -28,8 +32,8 @@ test:
 # 4. 单二进制打包：先构建前端 -> 复制到 Go embed 目录 -> 编译 Go
 build:
 	cd frontend && pnpm build
-	rm -rf backend/web/dist && cp -r frontend/dist backend/web/dist
+	rm -rf backend/web/dist && mkdir -p backend/web/dist && cp -r frontend/dist/* backend/web/dist/ && touch backend/web/dist/.gitkeep
 	cd backend && CGO_ENABLED=0 go build -o ../bin/app$(BIN_EXT) ./cmd/server
 
 clean:
-	rm -rf bin backend/web/dist frontend/dist
+	rm -rf bin frontend/dist backend/web/dist/* && touch backend/web/dist/.gitkeep

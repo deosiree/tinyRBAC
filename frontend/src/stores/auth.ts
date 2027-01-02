@@ -7,16 +7,18 @@ import {
   type MenuNode,
   type UserProfile,
 } from '../api/auth';
-import { setAccessToken } from '../api/client';
+import { isMockModeEnabled, setAccessToken, setMockModeEnabled } from '../api/client';
 
 interface AuthState {
   user: UserProfile | null;
   menus: MenuNode[];
   permissions: string[];
   ready: boolean;
+  mockMode: boolean;
   bootstrap: () => Promise<void>;
   login: (tenantCode: string, username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  toggleMockMode: (enabled: boolean) => void;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -24,6 +26,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   menus: [],
   permissions: [],
   ready: false,
+  mockMode: isMockModeEnabled(),
 
   bootstrap: async () => {
     try {
@@ -52,5 +55,11 @@ export const useAuthStore = create<AuthState>((set) => ({
       setAccessToken(null);
       set({ user: null, menus: [], permissions: [] });
     }
+  },
+
+  toggleMockMode: (enabled) => {
+    setMockModeEnabled(enabled);
+    setAccessToken(null);
+    set({ mockMode: enabled, user: null, menus: [], permissions: [] });
   },
 }));

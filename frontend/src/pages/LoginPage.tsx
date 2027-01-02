@@ -4,7 +4,7 @@ import { DEMO_ACCOUNTS } from '../mocks/fixtures';
 import { useAuthStore } from '../stores/auth';
 
 export function LoginPage() {
-  const login = useAuthStore((s) => s.login);
+  const { login, mockMode, toggleMockMode } = useAuthStore();
   const navigate = useNavigate();
 
   const [tenantCode, setTenantCode] = useState('default');
@@ -39,7 +39,7 @@ export function LoginPage() {
       <form
         onSubmit={handleSubmit}
         style={{
-          width: 360,
+          width: 380,
           background: '#ffffff',
           padding: 24,
           borderRadius: 10,
@@ -50,6 +50,41 @@ export function LoginPage() {
         }}
       >
         <h2 style={{ margin: 0, fontSize: 20 }}>登录 tinyRBAC</h2>
+
+        {/* 运行模式切换：真实后端 vs 零依赖 Mock 引擎 */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+            padding: '8px 10px',
+            borderRadius: 8,
+            background: mockMode ? '#fffbeb' : '#f8fafc',
+            border: `1px solid ${mockMode ? '#fde68a' : '#e2e8f0'}`,
+            fontSize: 12,
+          }}
+        >
+          <span>
+            数据源：<strong>{mockMode ? '本地 Mock 引擎（免后端）' : 'Go 后端 API'}</strong>
+          </span>
+          <button
+            type="button"
+            onClick={() => toggleMockMode(!mockMode)}
+            style={{
+              padding: '3px 8px',
+              fontSize: 11,
+              borderRadius: 4,
+              border: '1px solid #cbd5e1',
+              background: '#ffffff',
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
+            }}
+          >
+            切换为{mockMode ? '后端 API' : '本地 Mock'}
+          </button>
+        </div>
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13 }}>
           租户编码
@@ -100,9 +135,9 @@ export function LoginPage() {
           {loading ? '登录中...' : '登录'}
         </button>
 
-        {import.meta.env.DEV && (
+        {(import.meta.env.DEV || mockMode) && (
           <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: 12 }}>
-            <div style={{ fontSize: 12, color: '#64748b', marginBottom: 8 }}>本地测试账号一键填充：</div>
+            <div style={{ fontSize: 12, color: '#64748b', marginBottom: 8 }}>种子测试账号一键填充：</div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
               {DEMO_ACCOUNTS.map((acc) => (
                 <button
