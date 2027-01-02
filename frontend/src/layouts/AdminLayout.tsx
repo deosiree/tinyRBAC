@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import type { MenuNode } from '../api/auth';
 import { useAuthStore } from '../stores/auth';
@@ -45,11 +46,13 @@ function MenuTree({ items, depth = 0 }: { items: MenuNode[]; depth?: number }) {
 }
 
 export function AdminLayout() {
-  const { user, menus, logout } = useAuthStore();
+  const queryClient = useQueryClient();
+  const { user, menus, mockMode, logout } = useAuthStore();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
     await logout();
+    queryClient.clear();
     navigate('/login', { replace: true });
   };
 
@@ -58,6 +61,11 @@ export function AdminLayout() {
       <aside
         style={{
           width: 220,
+          flexShrink: 0,
+          position: 'sticky',
+          top: 0,
+          height: '100vh',
+          overflowY: 'auto',
           background: '#ffffff',
           borderRight: '1px solid #e2e8f0',
           padding: 12,
@@ -68,7 +76,7 @@ export function AdminLayout() {
         <MenuTree items={menus} />
       </aside>
 
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
         <header
           style={{
             height: 52,
@@ -80,9 +88,21 @@ export function AdminLayout() {
             justifyContent: 'space-between',
           }}
         >
-          <span style={{ fontSize: 13, color: '#64748b' }}>Tenant #{user?.tenant_id}</span>
+          <span
+            style={{
+              fontSize: 11,
+              padding: '2px 8px',
+              borderRadius: 999,
+              background: mockMode ? '#fef3c7' : '#e0f2fe',
+              color: mockMode ? '#92400e' : '#0369a1',
+              fontWeight: 600,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            Tenant #{user?.tenant_id} · {mockMode ? 'Mock' : 'Live API'}
+          </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <span style={{ fontSize: 14 }}>{user?.nickname || user?.username}</span>
+            <span style={{ fontSize: 14, whiteSpace: 'nowrap' }}>{user?.nickname || user?.username}</span>
             <button
               onClick={handleLogout}
               style={{
@@ -91,6 +111,7 @@ export function AdminLayout() {
                 border: '1px solid #cbd5e1',
                 background: '#ffffff',
                 cursor: 'pointer',
+                whiteSpace: 'nowrap',
               }}
             >
               退出登录

@@ -14,6 +14,17 @@
 
 ## 快速开始
 
+### 方式一：零后端秒级体验（内置前端 Mock 引擎）
+
+```bash
+cd frontend && pnpm install
+make dev-mock
+```
+
+> 也可在登录页顶部直接点击「切换为本地 Mock」，无需启动 Docker / PostgreSQL / Redis，即可完整体验多租户（`default` / `acme`）动态菜单、按钮级 `<Can>` 权限与用户 CRUD。
+
+### 方式二：完整全栈开发（Go + PostgreSQL + Redis + React）
+
 ```bash
 # 1. 启动本地 PostgreSQL + Redis
 make infra
@@ -21,7 +32,10 @@ make infra
 # 2. 并行启动 Go 热重载 (Air) 与 React 开发服 (Vite)
 make dev
 
-# 3. 打包前端并编译为 Go 单二进制文件 (输出至 ./bin/app)
+# 3. 运行前后端单元测试
+make test
+
+# 4. 打包前端并编译为 Go 单二进制文件 (输出至 ./bin/app)
 make build
 ```
 
